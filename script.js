@@ -189,8 +189,8 @@ function renderReview() {
 
 function renderCodeOptions(query = "") {
   const type = data.goodsServices;
-  const q = query.trim().toLower();
-  const options = hsnSacs.filter(item => (!type || type === "both" || item.type === type) && (!q || `${item.code} ${item.label}`.toLower().includes(q)));
+  const q = query.trim().toLowerCase();
+  const options = hsnSacs.filter(item => (!type || type === "both" || item.type === type) && (!q || `${item.code} ${item.label}`.toLowerCase().includes(q)));
   document.getElementById("codeOptions").innerHTML = options.length ? options.map(item => `
     <label><input type="radio" name="hsnCode" value="${item.code}" ${data.hsnCode === item.code ? "checked" : ""}><span><b>${item.code}</b><small>${item.label}</small></span></label>
   `).join("") : '<p class="field-help">No sample code matches. Enter the code only after checking official guidance.</p>';

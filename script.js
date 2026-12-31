@@ -1,417 +1,281 @@
 "use strict";
 
-const STORAGE_KEY = "internationalBuyerFinder.buyers.v1";
-const THEME_KEY = "internationalBuyerFinder.theme";
+const STORAGE_KEY = "gstRegistrationHelper.v1";
+const THEME_KEY = "gstRegistrationHelper.theme";
 
-const demoBuyers = [
-  {id:"D001",company:"Aster Retail Group",contact:"Emily Carter",country:"United States",city:"Chicago",email:"emily@asterretail.com",phone:"+1 312 555 0184",website:"https://asterretail.com",category:"Textiles",buyerType:"Retailer",source:"API",verification:"Valid Format",leadStatus:"Interested",createdAt:"2026-12-28"},
-  {id:"D002",company:"NordTrade Imports",contact:"Lukas Berg",country:"Germany",city:"Hamburg",email:"lukas@nordtrade.de",phone:"+49 40 555 0192",website:"https://nordtrade.de",category:"Industrial Goods",buyerType:"Importer",source:"Manual",verification:"Valid Format",leadStatus:"Contacted",createdAt:"2026-12-26"},
-  {id:"D003",company:"Emirates Supply House",contact:"Sara Al Nuaimi",country:"United Arab Emirates",city:"Dubai",email:"sara@emiratessupply.ae",phone:"+971 4 555 0147",website:"https://emiratessupply.ae",category:"Machinery",buyerType:"Distributor",source:"API",verification:"Valid Format",leadStatus:"New",createdAt:"2026-12-25"},
-  {id:"D004",company:"Sakura Global Trading",contact:"Kenji Sato",country:"Japan",city:"Tokyo",email:"k.sato@sakuraglobal.jp",phone:"+81 3 5555 0142",website:"https://sakuraglobal.jp",category:"Automotive Parts",buyerType:"Importer",source:"Manual",verification:"Valid Format",leadStatus:"Follow-up",createdAt:"2026-12-21"},
-  {id:"D005",company:"Bluewave Distributors",contact:"Noah Williams",country:"Australia",city:"Sydney",email:"noah@bluewave.com.au",phone:"+61 2 5550 1390",website:"https://bluewave.com.au",category:"Consumer Goods",buyerType:"Distributor",source:"API",verification:"Valid Format",leadStatus:"Converted",createdAt:"2026-12-18"},
-  {id:"D006",company:"Maple Continental",contact:"Olivia Martin",country:"Canada",city:"Toronto",email:"olivia@maplecontinental.ca",phone:"+1 416 555 0171",website:"https://maplecontinental.ca",category:"Food & Beverage",buyerType:"Wholesaler",source:"Manual",verification:"Valid Format",leadStatus:"Contacted",createdAt:"2026-12-16"},
-  {id:"D007",company:"Pacific Meridian Ltd",contact:"James Chen",country:"Singapore",city:"Singapore",email:"james@pacificmeridian.sg",phone:"+65 6555 0188",website:"https://pacificmeridian.sg",category:"Electronics",buyerType:"Importer",source:"API",verification:"Valid Format",leadStatus:"Interested",createdAt:"2026-11-29"},
-  {id:"D008",company:"Atlas Home & Living",contact:"Lucas Bernard",country:"France",city:"Paris",email:"lucas@atlasliving.fr",phone:"+33 1 55 55 01 20",website:"https://atlasliving.fr",category:"Furniture",buyerType:"Retailer",source:"Manual",verification:"Valid Format",leadStatus:"New",createdAt:"2026-11-24"},
-  {id:"D009",company:"Southern Star Commerce",contact:"Ana Ribeiro",country:"Brazil",city:"São Paulo",email:"ana@southernstar.br",phone:"+55 11 5555 0188",website:"https://southernstar.com.br",category:"Textiles",buyerType:"Distributor",source:"API",verification:"Valid Format",leadStatus:"Follow-up",createdAt:"2026-11-18"},
-  {id:"D010",company:"Greenfield Foods BV",contact:"Daan de Vries",country:"Netherlands",city:"Amsterdam",email:"daan@greenfieldfoods.nl",phone:"+31 20 555 0148",website:"https://greenfieldfoods.nl",category:"Food & Beverage",buyerType:"Wholesaler",source:"Manual",verification:"Valid Format",leadStatus:"Rejected",createdAt:"2026-10-30"},
-  {id:"D011",company:"Crown City Suppliers",contact:"Amelia Jones",country:"United Kingdom",city:"Manchester",email:"amelia@crowncity.co.uk",phone:"+44 161 555 0107",website:"https://crowncity.co.uk",category:"Consumer Goods",buyerType:"Wholesaler",source:"API",verification:"Valid Format",leadStatus:"Converted",createdAt:"2026-10-19"},
-  {id:"D012",company:"Korea Materials Connect",contact:"Min-Jun Park",country:"South Korea",city:"Seoul",email:"mjpark@kmaterials.kr",phone:"+82 2 555 0133",website:"https://kmaterials.kr",category:"Industrial Goods",buyerType:"Importer",source:"Manual",verification:"Valid Format",leadStatus:"Contacted",createdAt:"2026-09-27"},
-  {id:"D013",company:"Mediterranean Trade Hub",contact:"Marco Rossi",country:"Italy",city:"Milano",email:"marco@medtradehub.it",phone:"+39 02 555 0140",website:"https://medtradehub.it",category:"Furniture",buyerType:"Distributor",source:"API",verification:"Not Checked",leadStatus:"New",createdAt:"2026-09-12"},
-  {id:"D014",company:"Harbor Light Wholesale",contact:"Daniel Kim",country:"United States",city:"Seattle",email:"daniel@harborlight.us",phone:"+1 206 555 0196",website:"https://harborlight.us",category:"Electronics",buyerType:"Wholesaler",source:"Manual",verification:"Invalid Format",leadStatus:"Follow-up",createdAt:"2026-08-23"},
-  {id:"D015",company:"Cape Trade Partners",contact:"Thandi Nkosi",country:"South Africa",city:"Cape Town",email:"thandi@capetrade.co.za",phone:"+27 21 555 0178",website:"https://capetrade.co.za",category:"Machinery",buyerType:"Importer",source:"API",verification:"Valid Format",leadStatus:"Interested",createdAt:"2026-08-10"}
+const stepContent = [
+  { title: "Choose your business details", description: "Start with the business structure and names you will use on the GST portal." },
+  { title: "Add PAN and registration details", description: "Use the PAN card name and confirm the correct start date." },
+  { title: "Enter the business address", description: "The principal place is where the business is managed or carried on." },
+  { title: "Add bank account details", description: "Use an account that belongs to the business or authorised signatory." },
+  { title: "Set up the authorised signatory", description: "This is the person who may sign and submit the registration application." },
+  { title: "Prepare HSN or SAC details", description: "Choose likely codes to discuss and verify. HSN/SAC labels are for preparation only." },
+  { title: "Review and prepare", description: "Check the summary and collect the documents specific to your business type." }
 ];
 
-let buyers = loadBuyers();
-let fetchedApiBuyers = [];
-const charts = {};
+const hsnSacs = [
+  { code: "6204", label: "Women's clothing", type: "goods" },
+  { code: "5208", label: "Woven cotton fabric", type: "goods" },
+  { code: "8471", label: "Computers and data processing equipment", type: "goods" },
+  { code: "9972", label: "Residential, commercial or industrial property services", type: "services" },
+  { code: "9983", label: "Professional, technical and business support services", type: "services" },
+  { code: "9961", label: "Passenger transport services", type: "services" }
+];
 
-function loadBuyers() {
+let currentStep = 1;
+let language = "en";
+let data = loadData();
+
+function loadData() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : structuredClone(demoBuyers);
-  } catch (error) {
-    console.warn("Could not read saved buyers; demo data loaded.", error);
-    return structuredClone(demoBuyers);
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (_) {
+    return {};
   }
 }
-function saveBuyers() { localStorage.setItem(STORAGE_KEY, JSON.stringify(buyers)); }
+
+function saveData(showStatus = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (showStatus) {
+    document.getElementById("saveStatus").textContent = "Saved locally";
+  }
+}
+
 function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
-}
-function validateEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
-}
-function getCategories() { return [...new Set(["Textiles","Industrial Goods","Machinery","Automotive Parts","Consumer Goods","Food & Beverage","Electronics","Furniture",...buyers.map(b => b.category).filter(Boolean)])]; }
-
-function showToast(message, color = "bg-primary") {
-  const toastEl = document.getElementById("appToast");
-  toastEl.className = `toast align-items-center text-white border-0 ${color}`;
-  document.getElementById("toastMessage").textContent = message;
-  if (window.bootstrap) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2600 }).show();
+  return String(value || "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 
-function navigate(sectionId) {
-  document.querySelectorAll(".content-section").forEach(section => section.classList.toggle("active", section.id === sectionId));
-  document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link.dataset.section === sectionId));
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("sidebarOverlay").classList.remove("show");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  if (["dashboard","reports"].includes(sectionId)) requestAnimationFrame(renderCharts);
+function collectFormData() {
+  const form = document.getElementById("gstForm");
+  const formData = new FormData(form);
+  for (const [key, value] of formData.entries()) data[key] = value;
+  const checkedCode = form.querySelector("input[name='hsnCode']:checked");
+  data.hsnCode = checkedCode ? checkedCode.value : "";
+  return data;
 }
 
-function populateFilters() {
-  const countries = [...new Set(buyers.map(b => b.country).filter(Boolean))].sort();
-  const categories = getCategories();
-  for (const select of [document.querySelector("#searchForm select[name='country']"), document.getElementById("buyerCountryFilter")]) {
-    if (!select) continue;
-    const first = select.options[0]?.text || "All countries";
-    select.innerHTML = `<option value="">${first}</option>` + countries.map(c => `<option>${escapeHtml(c)}</option>`).join("");
-  }
-  document.querySelectorAll("#searchForm select[name='category'], #manualForm select[name='category']").forEach(select => {
-    const all = select.name === "category" && select.closest("#searchForm");
-    select.innerHTML = (all ? '<option value="">All categories</option>' : '<option value="">Select category</option>') + categories.map(c => `<option>${escapeHtml(c)}</option>`).join("");
+function populateForm() {
+  document.querySelectorAll("#gstForm input, #gstForm select, #gstForm textarea").forEach(field => {
+    if (field.type === "radio" || field.type === "checkbox") {
+      field.checked = field.value === data[field.name];
+    } else if (data[field.name] !== undefined) {
+      field.value = data[field.name];
+    }
   });
-  document.getElementById("emailBuyer").innerHTML = '<option value="">Select a buyer</option>' + buyers.map(b => `<option value="${b.id}">${escapeHtml(b.company)} — ${escapeHtml(b.contact)}</option>`).join("");
+  renderCodeOptions();
 }
 
-function summaryCard(title, value, icon, iconClass, trend) {
-  return `<div class="col-sm-6 col-xl-4 col-xxl-2"><div class="summary-card"><div class="summary-top"><span>${title}</span><div class="summary-icon ${iconClass}"><i class="bi ${icon}"></i></div></div><div class="trend"><strong>${value}</strong><small>${trend}</small></div></div></div>`;
-}
-function renderDashboard() {
-  const valid = buyers.filter(b => b.verification === "Valid Format").length;
-  const countries = new Set(buyers.map(b => b.country)).size;
-  const newLeads = buyers.filter(b => b.leadStatus === "New").length;
-  const contacted = buyers.filter(b => b.leadStatus === "Contacted").length;
-  document.getElementById("summaryCards").innerHTML =
-    summaryCard("Total Buyers", buyers.length, "bi-person-badge", "bg-primary-subtle text-primary", "This month") +
-    summaryCard("Total Companies", new Set(buyers.map(b => b.company)).size, "bi-buildings", "bg-purple-subtle text-purple", "Active") +
-    summaryCard("Valid Emails", valid, "bi-envelope-check", "bg-success-subtle text-success", "Format checked") +
-    summaryCard("Countries Covered", countries, "bi-globe2", "bg-info-subtle text-info", "Global") +
-    summaryCard("New Leads", newLeads, "bi-lightning", "bg-warning-subtle text-warning", "Needs action") +
-    summaryCard("Contacted Buyers", contacted, "bi-chat-dots", "bg-danger-subtle text-danger", "In pipeline");
+function validateStep(step) {
+  const view = document.querySelector(`[data-view="${step}"]`);
+  if (!view) return true;
+  let valid = true;
 
-  document.getElementById("recentLeads").innerHTML = [...buyers].sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,5).map(b => `
-    <div class="recent-item"><div class="company-mark">${escapeHtml((b.company || "?").slice(0,2).toUpperCase())}</div><div class="recent-info"><strong>${escapeHtml(b.company)}</strong><span>${escapeHtml(b.country)} · ${escapeHtml(b.category)}</span></div><span class="lead-status status-${escapeHtml(b.leadStatus)}">${escapeHtml(b.leadStatus)}</span></div>
-  `).join("");
-}
+  view.querySelectorAll("[required]").forEach(field => {
+    field.setCustomValidity("");
+    if (!field.checkValidity()) {
+      field.setCustomValidity(field.validity.valueMissing ? "This information is required." : "Enter the information in the requested format.");
+      valid = false;
+    }
+  });
 
-function countBy(items, key) {
-  return items.reduce((acc,item) => { const value = item[key] || "Unknown"; acc[value] = (acc[value] || 0) + 1; return acc; }, {});
-}
-function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
-function renderCharts() {
-  if (!window.Chart) return;
-  Chart.defaults.font.family = "Inter";
-  Chart.defaults.color = "#7b8495";
-  Chart.defaults.plugins.legend.labels.boxWidth = 9;
-  Chart.defaults.plugins.legend.labels.boxHeight = 9;
-  const countryCounts = countBy(buyers,"country");
-  const categoryCounts = countBy(buyers,"category");
-  const statusCounts = countBy(buyers,"leadStatus");
-  const sourceCounts = countBy(buyers,"source");
-  const monthLabels = ["Jul","Aug","Sep","Oct","Nov","Dec"];
-  const monthValues = monthLabels.map((_,i) => buyers.filter(b => b.createdAt && Number(b.createdAt.slice(5,7)) === i+7).length);
-
-  if (document.getElementById("countryChart")) {
-    destroyChart("countryChart");
-    charts.countryChart = new Chart(document.getElementById("countryChart"), { type:"bar", data:{labels:Object.keys(countryCounts).slice(0,8),datasets:[{label:"Buyers",data:Object.values(countryCounts).slice(0,8),backgroundColor:"#4f46e5",borderRadius:5,barThickness:18}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf0f5"}}}}});
+  if (step === 1 && !document.querySelector("input[name='businessType']:checked")) valid = false;
+  if (!valid) {
+    const invalid = view.querySelector(":invalid");
+    if (invalid) invalid.focus();
   }
-  if (document.getElementById("categoryChart")) {
-    destroyChart("categoryChart");
-    charts.categoryChart = new Chart(document.getElementById("categoryChart"), { type:"doughnut", data:{labels:Object.keys(categoryCounts),datasets:[{data:Object.values(categoryCounts),backgroundColor:["#4f46e5","#8b5cf6","#3b82f6","#10b981","#f59e0b","#ef4444","#06b6d4","#64748b"],borderWidth:3,borderColor:"#fff"}]}, options:{responsive:true,maintainAspectRatio:false,cutout:"65%",plugins:{legend:{position:"right",labels:{usePointStyle:true,padding:12}}}}});
-  }
-  if (document.getElementById("monthlyChart")) {
-    destroyChart("monthlyChart");
-    charts.monthlyChart = new Chart(document.getElementById("monthlyChart"), { type:"line", data:{labels:monthLabels,datasets:[{label:"Leads",data:monthValues,borderColor:"#4f46e5",backgroundColor:"rgba(79,70,229,.08)",fill:true,tension:.38,borderWidth:2,pointRadius:4,pointBackgroundColor:"#fff",pointBorderColor:"#4f46e5"}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf0f5"}}}}});
-  }
-  if (document.getElementById("statusChart")) {
-    destroyChart("statusChart");
-    charts.statusChart = new Chart(document.getElementById("statusChart"), { type:"bar", data:{labels:Object.keys(statusCounts),datasets:[{label:"Leads",data:Object.values(statusCounts),backgroundColor:["#4f46e5","#3b82f6","#10b981","#f59e0b","#047857","#ef4444"],borderRadius:6}]}, options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf0f5"}},y:{grid:{display:false}}}}});
-  }
-  if (document.getElementById("sourceChart")) {
-    destroyChart("sourceChart");
-    charts.sourceChart = new Chart(document.getElementById("sourceChart"), { type:"doughnut", data:{labels:Object.keys(sourceCounts),datasets:[{data:Object.values(sourceCounts),backgroundColor:["#4f46e5","#06b6d4"],borderWidth:3,borderColor:"#fff"}]}, options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom"}}}});
-  }
-  const converted = buyers.filter(b => b.leadStatus === "Converted").length;
-  document.getElementById("conversionRate").textContent = buyers.length ? `${Math.round(converted / buyers.length * 100)}%` : "0%";
-  document.getElementById("followups").textContent = buyers.filter(b => b.leadStatus === "Follow-up").length;
-  document.getElementById("reportCountries").textContent = new Set(buyers.map(b => b.country)).size;
+
+  document.querySelectorAll(".error").forEach(error => error.textContent = "");
+  validatePan("pan", "panError", "Enter a valid PAN: 5 letters, 4 numbers, 1 letter.");
+  validatePin();
+  validateEmail();
+  validateMobile("mobile", "mobileError");
+  validateIfsc();
+  validatePan("signatoryPan", "signatoryPanError", "Enter a valid signatory PAN.");
+  validateMobile("signatoryMobile", "signatoryMobileError");
+
+  if (view.querySelector(".error:not(:empty)") || view.querySelector("[aria-invalid='true']")) valid = false;
+  return valid;
 }
 
-function statusBadge(status) { return `<span class="lead-status status-${escapeHtml(status)}">${escapeHtml(status)}</span>`; }
-function verificationBadge(status) {
-  const cls = status === "Valid Format" ? "verified" : status === "Invalid Format" ? "invalid" : "notchecked";
-  return `<span class="${cls}"><i class="bi ${status === "Valid Format" ? "bi-check-circle" : status === "Invalid Format" ? "bi-x-circle" : "bi-question-circle"}"></i> ${escapeHtml(status)}</span>`;
-}
-function websiteCell(value) {
-  if (!value) return "—";
-  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value.replace(/^https?:\/\//i,""))}</a>`;
-}
-function filteredBuyerRows(source = buyers) {
-  const query = document.getElementById("buyerSearch").value.trim().toLowerCase();
-  const status = document.getElementById("buyerStatusFilter").value;
-  const country = document.getElementById("buyerCountryFilter").value;
-  return source.filter(b =>
-    (!query || [b.company,b.contact,b.email,b.country,b.city].some(v => String(v || "").toLowerCase().includes(query))) &&
-    (!status || b.leadStatus === status) &&
-    (!country || b.country === country)
-  );
-}
-function renderBuyerTable(rows = filteredBuyerRows()) {
-  document.getElementById("buyerTableBody").innerHTML = rows.length ? rows.map(b => `
-    <tr>
-      <td><input type="checkbox" class="buyer-checkbox" value="${escapeHtml(b.id)}" aria-label="Select ${escapeHtml(b.company)}"></td>
-      <td><div class="company-cell"><strong>${escapeHtml(b.company)}</strong><span>ID ${escapeHtml(b.id)}</span></div></td>
-      <td>${escapeHtml(b.contact || "—")}</td>
-      <td><strong>${escapeHtml(b.country)}</strong><br><span class="text-muted">${escapeHtml(b.city || "—")}</span></td>
-      <td class="email-cell">${escapeHtml(b.email || "—")}</td><td>${escapeHtml(b.phone || "—")}</td><td>${websiteCell(b.website)}</td>
-      <td>${escapeHtml(b.category)}</td><td><span class="lead-status ${b.source === "API" ? "status-Contacted" : "status-New"}">${escapeHtml(b.source)}</span></td>
-      <td>${verificationBadge(b.verification)}</td><td><select class="form-select form-select-sm lead-status-select" data-id="${escapeHtml(b.id)}"><option ${b.leadStatus==="New"?"selected":""}>New</option><option ${b.leadStatus==="Contacted"?"selected":""}>Contacted</option><option ${b.leadStatus==="Interested"?"selected":""}>Interested</option><option ${b.leadStatus==="Follow-up"?"selected":""}>Follow-up</option><option ${b.leadStatus==="Converted"?"selected":""}>Converted</option><option ${b.leadStatus==="Rejected"?"selected":""}>Rejected</option></select></td>
-      <td><button class="action-btn view" data-id="${escapeHtml(b.id)}" title="View"><i class="bi bi-eye"></i></button> <button class="action-btn edit" data-id="${escapeHtml(b.id)}" title="Edit"><i class="bi bi-pencil"></i></button> <button class="action-btn delete" data-id="${escapeHtml(b.id)}" title="Delete"><i class="bi bi-trash"></i></button></td>
-    </tr>`).join("") : `<tr><td colspan="12" class="text-center py-5 text-muted">No buyers match these filters.</td></tr>`;
-  document.getElementById("tableCount").textContent = `${rows.length} of ${buyers.length} buyers`;
-  document.getElementById("selectAll").checked = false;
-}
-
-function renderSearchResults(rows) {
-  document.getElementById("searchResultCount").textContent = `${rows.length} matching buyer${rows.length === 1 ? "" : "s"}`;
-  document.getElementById("searchResults").innerHTML = rows.length ? `<table class="table buyer-table"><thead><tr><th>Company</th><th>Contact</th><th>Country / City</th><th>Email</th><th>Phone</th><th>Category</th><th>Lead Status</th></tr></thead><tbody>${rows.map(b => `<tr><td><strong>${escapeHtml(b.company)}</strong></td><td>${escapeHtml(b.contact)}</td><td>${escapeHtml(b.country)} / ${escapeHtml(b.city)}</td><td>${escapeHtml(b.email)}</td><td>${escapeHtml(b.phone)}</td><td>${escapeHtml(b.category)}</td><td>${statusBadge(b.leadStatus)}</td></tr>`).join("")}</tbody></table>` : `<div class="text-center py-5 text-muted">No buyers match the search criteria.</div>`;
-}
-
-function openBuyerModal(id, edit = false) {
-  const buyer = buyers.find(b => b.id === id);
-  if (!buyer) return;
-  const modalEl = document.getElementById("buyerModal");
-  document.getElementById("buyerModalTitle").textContent = edit ? "Edit Buyer" : "Buyer Details";
-  const saveButton = document.getElementById("saveBuyerEdit");
-  saveButton.classList.toggle("d-none", !edit);
-  if (!edit) {
-    document.getElementById("buyerModalBody").innerHTML = `<div class="row g-3">${[
-      ["Company",buyer.company],["Contact Person",buyer.contact],["Country",buyer.country],["City",buyer.city],["Email",buyer.email],["Phone",buyer.phone],["Website",buyer.website],["Category",buyer.category],["Source",buyer.source],["Verification",buyer.verification],["Lead Status",buyer.leadStatus],["Added",buyer.createdAt]
-    ].map(([label,value]) => `<div class="col-md-6"><small class="text-muted d-block">${label}</small><strong class="fs-6">${escapeHtml(value || "—")}</strong></div>`).join("")}</div>`;
+function setFieldError(fieldId, errorId, message) {
+  const field = document.getElementById(fieldId);
+  const error = document.getElementById(errorId);
+  if (!field || !error) return;
+  if (field.value && message) {
+    error.textContent = message;
+    field.setAttribute("aria-invalid", "true");
   } else {
-    document.getElementById("buyerModalBody").innerHTML = `<form id="editBuyerForm" class="row g-3">
+    error.textContent = "";
+    field.removeAttribute("aria-invalid");
+  }
+}
+
+function validatePan(fieldId, errorId, message) {
+  const field = document.getElementById(fieldId);
+  if (!field) return;
+  const value = field.value.trim().toUpperCase();
+  setFieldError(fieldId, errorId, value && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(value) ? message : "");
+  if (value) field.value = value;
+}
+function validatePin() {
+  const field = document.getElementById("pin");
+  setFieldError("pin", "pinError", field && field.value && !/^([1-9])[0-9]{5}$/.test(field.value) ? "Enter a 6-digit PIN code beginning with 1 to 9." : "");
+}
+function validateEmail() {
+  const field = document.getElementById("email");
+  setFieldError("email", "emailError", field && field.value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value) ? "Enter an email address in the format name@example.com." : "");
+}
+function validateMobile(fieldId, errorId) {
+  const field = document.getElementById(fieldId);
+  setFieldError(fieldId, errorId, field && field.value && !/^[6-9][0-9]{9}$/.test(field.value) ? "Enter a 10-digit Indian mobile number beginning with 6, 7, 8 or 9." : "");
+}
+function validateIfsc() {
+  const field = document.getElementById("ifsc");
+  if (field && field.value) field.value = field.value.toUpperCase();
+  setFieldError("ifsc", "ifscError", field && field.value && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(field.value) ? "Enter a valid IFSC: 4 letters, 0, then 6 letters or numbers." : "");
+}
+
+function showStep(step) {
+  currentStep = step;
+  document.querySelectorAll(".step-view").forEach(view => view.hidden = Number(view.dataset.view) !== step);
+  document.querySelectorAll("#stepList li").forEach((item, index) => {
+    item.classList.toggle("active", index + 1 === step);
+    item.classList.toggle("complete", index + 1 < step);
+  });
+  document.getElementById("stepHeading").textContent = stepContent[step - 1].title;
+  document.getElementById("stepDescription").textContent = stepContent[step - 1].description;
+  document.getElementById("stepLabel").textContent = `Step ${step} of 7`;
+  document.getElementById("progressBar").style.width = `${step / 7 * 100}%`;
+  document.getElementById("backButton").hidden = step === 1;
+  document.getElementById("nextButton").textContent = step === 7 ? "Finish preparation" : "Continue";
+  if (step === 7) renderReview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("stepHeading").focus?.();
+}
+
+function checklistFor(type) {
+  const base = [
+    "PAN card",
+    "Proof of principal place address",
+    "Photograph of authorised signatory",
+    "Bank statement or cancelled cheque",
+    "Email and mobile access"
+  ];
+  const extras = {
+    sole: ["Applicant identity and address proof", "Ownership or occupation proof"],
+    partnership: ["Partnership deed", "Partners' identity and address proof"],
+    llp: ["Certificate of incorporation", "LLP agreement", "Board or partner approval"],
+    trust: ["Registration certificate", "Trust deed", "Authorisation letter"]
+  };
+  return [...base, ...(extras[type] || extras.sole)];
+}
+
+function renderReview() {
+  const list = checklistFor(data.businessType);
+  document.getElementById("checklistSection").innerHTML = `
+    <h2>Document checklist</h2>
+    <div class="checklist">${list.map((item, i) => `<label><input type="checkbox" id="doc-${i}"><span>${escapeHtml(item)}</span></label>`).join("")}</div>`;
+  document.getElementById("summarySection").innerHTML = `
+    <h2>Preparation summary</h2>
+    <dl>
       ${[
-        ["company","Company Name",buyer.company,"text","col-md-6"],["contact","Contact Person",buyer.contact,"text","col-md-6"],["country","Country",buyer.country,"text","col-md-4"],["city","City",buyer.city,"text","col-md-4"],["email","Email",buyer.email,"email","col-md-4"],["phone","Phone",buyer.phone,"tel","col-md-4"],["website","Website",buyer.website,"text","col-md-4"],["category","Product Category",buyer.category,"text","col-md-4"]
-      ].map(([name,label,value,type,width]) => `<div class="${width}"><label class="form-label">${label}</label><input class="form-control" name="${name}" type="${type}" value="${escapeHtml(value)}"></div>`).join("")}
-      <div class="col-md-6"><label class="form-label">Lead Status</label><select class="form-select" name="leadStatus">${["New","Contacted","Interested","Follow-up","Converted","Rejected"].map(s => `<option ${buyer.leadStatus===s?"selected":""}>${s}</option>`).join("")}</select></div>
-      <div class="col-md-6"><label class="form-label">Buyer Type</label><select class="form-select" name="buyerType">${["Importer","Distributor","Wholesaler","Retailer"].map(s => `<option ${buyer.buyerType===s?"selected":""}>${s}</option>`).join("")}</select></div>
-    </form>`;
-  }
-  saveButton.dataset.id = id;
-  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        ["Business", data.tradeName], ["Legal name", data.legalName], ["PAN", data.pan], ["State", data.state],
+        ["Address", `${data.address || ""}, ${data.city || ""} - ${data.pin || ""}`], ["Email", data.email],
+        ["Mobile", data.mobile], ["Bank", data.bankName], ["IFSC", data.ifsc], ["Authorised signatory", data.signatoryName],
+        ["HSN/SAC", data.hsnCode], ["Goods or services", data.goodsServices]
+      ].map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value || "Not entered")}</dd></div>`).join("")}
+    </dl>`;
 }
 
-function deleteBuyer(id) {
-  const buyer = buyers.find(b => b.id === id);
-  if (!buyer) return;
-  if (confirm(`Delete ${buyer.company}? This cannot be undone.`)) {
-    buyers = buyers.filter(b => b.id !== id);
-    saveBuyers();
-    refreshAll();
-    showToast("Buyer deleted.", "bg-danger");
-  }
+function renderCodeOptions(query = "") {
+  const type = data.goodsServices;
+  const q = query.trim().toLower();
+  const options = hsnSacs.filter(item => (!type || type === "both" || item.type === type) && (!q || `${item.code} ${item.label}`.toLower().includes(q)));
+  document.getElementById("codeOptions").innerHTML = options.length ? options.map(item => `
+    <label><input type="radio" name="hsnCode" value="${item.code}" ${data.hsnCode === item.code ? "checked" : ""}><span><b>${item.code}</b><small>${item.label}</small></span></label>
+  `).join("") : '<p class="field-help">No sample code matches. Enter the code only after checking official guidance.</p>';
 }
 
-function csvDownload(rows, filename) {
-  if (!rows.length) { showToast("No buyers available to export.", "bg-warning"); return; }
-  const headers = ["Company Name","Contact Person","Country","City","Email Address","Phone Number","Website","Product Category","Lead Source","Email Verification Status","Lead Status","Buyer Type","Date Added"];
-  const keys = ["company","contact","country","city","email","phone","website","category","source","verification","leadStatus","buyerType","createdAt"];
-  const escapeCsv = value => `"${String(value ?? "").replace(/"/g,'""')}"`;
-  const csv = [headers.map(escapeCsv).join(","), ...rows.map(row => keys.map(k => escapeCsv(row[k])).join(","))].join("\r\n");
-  const blob = new Blob(["\ufeff"+csv], { type:"text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 500);
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-function renderVerifyTable(query = "") {
-  const filtered = buyers.filter(b => !query || [b.company,b.contact,b.email].some(v => String(v || "").toLowerCase().includes(query)));
-  document.getElementById("verifyTableBody").innerHTML = filtered.length ? filtered.map(b => `<tr><td><strong>${escapeHtml(b.company)}</strong></td><td>${escapeHtml(b.contact)}</td><td>${escapeHtml(b.email || "—")}</td><td>${verificationBadge(b.verification)}</td><td><button class="btn btn-light verify-one" data-id="${escapeHtml(b.id)}"><i class="bi bi-check2-circle"></i> Check Format</button></td></tr>`).join("") : `<tr><td colspan="5" class="text-center py-5 text-muted">No records found.</td></tr>`;
-}
-
-function updateEmailPreview() {
-  const id = document.getElementById("emailBuyer").value;
-  const buyer = buyers.find(b => b.id === id);
-  let subject = document.getElementById("emailSubject").value;
-  let body = document.getElementById("emailMessage").value;
-  const data = buyer || {company:"[Company Name]",contact:"[Contact Person]",country:"[Country]"};
-  subject = subject.replaceAll("{{Company Name}}",data.company).replaceAll("{{Contact Person}}",data.contact).replaceAll("{{Country}}",data.country);
-  body = body.replaceAll("{{Company Name}}",data.company).replaceAll("{{Contact Person}}",data.contact).replaceAll("{{Country}}",data.country);
-  document.getElementById("previewTo").textContent = buyer ? buyer.email || "No email address" : "Select a buyer";
-  document.getElementById("previewSubject").textContent = subject;
-  document.getElementById("previewBody").textContent = body;
-}
-
-function refreshAll() {
-  populateFilters();
-  renderDashboard();
-  renderBuyerTable();
-  renderVerifyTable(document.getElementById("verifySearch").value.toLowerCase());
-  updateEmailPreview();
-  renderCharts();
-  renderSearchResults(buyers);
+function clearData() {
+  if (!confirm("Clear all entered GST preparation data from this browser?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  data = {};
+  document.getElementById("gstForm").reset();
+  populateForm();
+  showStep(1);
+  showToast("All local data cleared.");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme === "dark") { document.body.classList.add("dark"); document.getElementById("darkModeSetting").checked = true; document.getElementById("themeToggle").innerHTML = '<i class="bi bi-sun"></i>'; }
+  populateForm();
+  showStep(1);
+  if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("dark");
 
-  document.getElementById("sidebarNav").addEventListener("click", event => {
-    const link = event.target.closest(".nav-link");
-    if (link) navigate(link.dataset.section);
-  });
-  document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.go)));
-  document.getElementById("menuToggle").addEventListener("click", () => { document.getElementById("sidebar").classList.add("open"); document.getElementById("sidebarOverlay").classList.add("show"); });
-  document.getElementById("sidebarOverlay").addEventListener("click", () => { document.getElementById("sidebar").classList.remove("open"); document.getElementById("sidebarOverlay").classList.remove("show"); });
-
-  document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-  document.getElementById("darkModeSetting").addEventListener("change", event => setTheme(event.target.checked));
-  function setTheme(dark) {
-    document.body.classList.toggle("dark", dark);
-    document.getElementById("darkModeSetting").checked = dark;
-    document.getElementById("themeToggle").innerHTML = dark ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
-    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
-  }
-  function toggleTheme() { setTheme(!document.body.classList.contains("dark")); }
-
-  document.getElementById("searchForm").addEventListener("submit", event => {
+  document.getElementById("gstForm").addEventListener("submit", event => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const product = String(form.get("product") || "").toLowerCase();
-    const rows = buyers.filter(b =>
-      (!form.get("country") || b.country === form.get("country")) &&
-      (!form.get("city") || String(b.city).toLowerCase().includes(String(form.get("city")).toLowerCase())) &&
-      (!form.get("buyerType") || b.buyerType === form.get("buyerType")) &&
-      (!form.get("category") || b.category === form.get("category")) &&
-      (!product || [b.category,b.company,b.contact,b.country].some(v => String(v || "").toLowerCase().includes(product)))
-    );
-    renderSearchResults(rows);
-  });
-  document.getElementById("searchForm").addEventListener("reset", () => setTimeout(() => renderSearchResults(buyers),0));
-
-  document.getElementById("buyerSearch").addEventListener("input", () => renderBuyerTable());
-  document.getElementById("buyerStatusFilter").addEventListener("change", () => renderBuyerTable());
-  document.getElementById("buyerCountryFilter").addEventListener("change", () => renderBuyerTable());
-  document.getElementById("globalSearch").addEventListener("input", event => {
-    document.getElementById("buyerSearch").value = event.target.value;
-    navigate("buyers");
-    renderBuyerTable();
-  });
-  document.getElementById("selectAll").addEventListener("change", event => document.querySelectorAll(".buyer-checkbox").forEach(cb => cb.checked = event.target.checked));
-  document.getElementById("buyerTableBody").addEventListener("change", event => {
-    if (event.target.classList.contains("lead-status-select")) {
-      const buyer = buyers.find(b => b.id === event.target.dataset.id);
-      if (buyer) { buyer.leadStatus = event.target.value; saveBuyers(); refreshAll(); showToast("Lead status updated."); }
+    collectFormData();
+    if (!validateStep(currentStep)) {
+      showToast("Please correct the highlighted fields.");
+      return;
     }
-  });
-  document.getElementById("buyerTableBody").addEventListener("click", event => {
-    const button = event.target.closest("[data-id]");
-    if (!button) return;
-    if (button.classList.contains("view")) openBuyerModal(button.dataset.id);
-    if (button.classList.contains("edit")) openBuyerModal(button.dataset.id, true);
-    if (button.classList.contains("delete")) deleteBuyer(button.dataset.id);
-  });
-  document.getElementById("saveBuyerEdit").addEventListener("click", event => {
-    const form = document.getElementById("editBuyerForm");
-    if (!form || !form.reportValidity()) return;
-    const data = new FormData(form);
-    const buyer = buyers.find(b => b.id === event.currentTarget.dataset.id);
-    if (!buyer) return;
-    ["company","contact","country","city","email","phone","website","category","leadStatus","buyerType"].forEach(key => buyer[key] = data.get(key));
-    buyer.verification = buyer.email ? (validateEmail(buyer.email) ? "Valid Format" : "Invalid Format") : "Not Checked";
-    saveBuyers(); bootstrap.Modal.getOrCreateInstance(document.getElementById("buyerModal")).hide();
-    refreshAll(); showToast("Buyer updated.");
+    saveData();
+    if (currentStep < 7) showStep(currentStep + 1);
+    else showToast("Preparation complete. Review your checklist before visiting the official portal.");
   });
 
-  document.getElementById("manualForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") || "").trim();
-    const buyer = {
-      id:"M"+Date.now(), company:String(data.get("company")).trim(), contact:String(data.get("contact")).trim(), country:String(data.get("country")).trim(), city:String(data.get("city")).trim(),
-      email, phone:String(data.get("phone")).trim(), website:String(data.get("website")).trim(), category:String(data.get("category")), buyerType:String(data.get("buyerType")), source:"Manual",
-      verification:email ? (validateEmail(email) ? "Valid Format" : "Invalid Format") : "Not Checked", leadStatus:String(data.get("leadStatus")), createdAt:new Date().toISOString().slice(0,10)
+  document.getElementById("gstForm").addEventListener("input", event => {
+    collectFormData();
+    saveData();
+  });
+  document.getElementById("gstForm").addEventListener("change", event => {
+    collectFormData();
+    saveData();
+    if (event.target.id === "goodsServices") renderCodeOptions(document.getElementById("hsnSearch").value);
+  });
+  document.getElementById("backButton").addEventListener("click", () => showStep(currentStep - 1));
+  document.getElementById("stepList").addEventListener("click", event => {
+    const item = event.target.closest("li");
+    if (!item) return;
+    const target = Number(item.dataset.step);
+    if (target <= currentStep || target === currentStep + 1) showStep(target);
+  });
+  document.getElementById("hsnSearch").addEventListener("input", event => renderCodeOptions(event.target.value));
+  document.getElementById("clearData").addEventListener("click", clearData);
+  document.getElementById("printSummary").addEventListener("click", () => {
+    collectFormData();
+    renderReview();
+    showStep(7);
+    setTimeout(() => window.print(), 100);
+  });
+  document.getElementById("loadSample").addEventListener("click", () => {
+    data = {
+      businessType:"sole", tradeName:"Asha Stationery", legalName:"Asha Patil", pan:"ABCDE1234F", state:"Maharashtra",
+      commencement:"2026-01-15", address:"18 Market Road", city:"Pune", pin:"411001", email:"asha@example.com",
+      mobile:"9876543210", bankName:"Demo Bank", accountName:"Asha Patil", accountNumber:"123456789012",
+      ifsc:"SBIN0001234", signatoryName:"Asha Patil", designation:"Owner", signatoryPan:"ABCDE1234F",
+      signatoryMobile:"9876543210", goodsServices:"goods", hsnCode:"5208",
+      codeNotes:"Cotton fabric for small retail"
     };
-    if (!buyer.company || !buyer.country || !buyer.category) { showToast("Please complete required fields.", "bg-danger"); return; }
-    buyers.unshift(buyer); saveBuyers(); event.currentTarget.reset(); refreshAll();
-    showToast("Buyer saved successfully."); navigate("buyers");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    populateForm();
+    showStep(1);
+    showToast("Fictional sample data loaded.");
   });
-
-  document.getElementById("fetchApi").addEventListener("click", () => {
-    const loading = document.getElementById("apiLoading"), output = document.getElementById("apiResponse"), error = document.getElementById("apiError"), importButton = document.getElementById("importApi");
-    loading.classList.remove("d-none"); output.classList.add("d-none"); error.classList.add("d-none"); importButton.classList.add("d-none");
-    document.getElementById("apiStatus").textContent = "Connecting";
-    setTimeout(() => {
-      try {
-        fetchedApiBuyers = [
-          {id:"API"+Date.now()+"A",company:"Orion Bulk Import",contact:"Mia Thompson",country:"United Kingdom",city:"London",email:"mia@orionbulk.co.uk",phone:"+44 20 5555 0181",website:"https://orionbulk.co.uk",category:"Consumer Goods",buyerType:"Importer",source:"API",verification:"Valid Format",leadStatus:"New",createdAt:new Date().toISOString().slice(0,10)},
-          {id:"API"+Date.now()+"B",company:"Vanguard Supply Group",contact:"Pierre Dubois",country:"France",city:"Lyon",email:"pierre@vanguardsupply.fr",phone:"+33 4 5555 0199",website:"https://vanguardsupply.fr",category:"Industrial Goods",buyerType:"Wholesaler",source:"API",verification:"Valid Format",leadStatus:"New",createdAt:new Date().toISOString().slice(0,10)},
-          {id:"API"+Date.now()+"C",company:"Desert Pearl Trading",contact:"Omar Hassan",country:"Saudi Arabia",city:"Riyadh",email:"omar@desertpearl.sa",phone:"+966 11 555 0123",website:"https://desertpearl.sa",category:"Textiles",buyerType:"Distributor",source:"API",verification:"Valid Format",leadStatus:"New",createdAt:new Date().toISOString().slice(0,10)}
-        ];
-        const response = {demo:true,service:"Mock buyer API",endpoint:document.getElementById("apiEndpoint").value,count:fetchedApiBuyers.length,records:fetchedApiBuyers};
-        loading.classList.add("d-none"); output.classList.remove("d-none");
-        output.textContent = JSON.stringify(response,null,2);
-        document.getElementById("responseCount").textContent = `${fetchedApiBuyers.length} records`;
-        document.getElementById("apiStatus").textContent = "Connected (Demo)";
-        importButton.classList.remove("d-none");
-      } catch (err) {
-        loading.classList.add("d-none"); error.classList.remove("d-none"); error.textContent = "Demo API error: " + err.message; document.getElementById("apiStatus").textContent = "Error";
-      }
-    }, 900);
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
   });
-  document.getElementById("importApi").addEventListener("click", () => {
-    if (!fetchedApiBuyers.length) return;
-    const existing = new Set(buyers.map(b => b.company.toLowerCase()));
-    let added = 0;
-    fetchedApiBuyers.forEach(record => { if (!existing.has(record.company.toLowerCase())) { buyers.unshift(record); added++; } });
-    saveBuyers(); refreshAll(); showToast(`${added} demo records imported.`);
-    document.getElementById("importApi").classList.add("d-none");
+  document.getElementById("languageToggle").addEventListener("click", () => {
+    language = language === "en" ? "hi" : "en";
+    document.getElementById("languageToggle").textContent = language === "en" ? "हिंदी" : "English";
+    document.documentElement.lang = language === "hi" ? "hi" : "en";
   });
-
-  document.getElementById("verifyAll").addEventListener("click", () => {
-    buyers.forEach(b => { b.verification = b.email ? (validateEmail(b.email) ? "Valid Format" : "Invalid Format") : "Not Checked"; });
-    saveBuyers();
-    renderVerifyTable(document.getElementById("verifySearch").value.trim().toLowerCase());
-    refreshAll();
-    showToast("Email formats checked.");
-  });
-  document.getElementById("verifySearch").addEventListener("input", event => renderVerifyTable(event.target.value.trim().toLowerCase()));
-  document.getElementById("verifyTableBody").addEventListener("click", event => {
-    const button = event.target.closest(".verify-one"); if (!button) return;
-    const buyer = buyers.find(b => b.id === button.dataset.id);
-    if (!buyer) return;
-    buyer.verification = buyer.email ? (validateEmail(buyer.email) ? "Valid Format" : "Invalid Format") : "Not Checked";
-    saveBuyers(); renderVerifyTable(document.getElementById("verifySearch").value.trim().toLowerCase()); refreshAll(); showToast("Format check completed.");
-  });
-
-  document.getElementById("emailBuyer").addEventListener("change", updateEmailPreview);
-  document.getElementById("emailSubject").addEventListener("input", updateEmailPreview);
-  document.getElementById("emailMessage").addEventListener("input", updateEmailPreview);
-  document.querySelectorAll(".placeholder-chip").forEach(button => button.addEventListener("click", () => {
-    const message = document.getElementById("emailMessage"), start = message.selectionStart, end = message.selectionEnd;
-    message.setRangeText(button.dataset.placeholder,start,end,"end"); message.dispatchEvent(new Event("input"));
-  }));
-  document.getElementById("copyEmail").addEventListener("click", async () => {
-    updateEmailPreview();
-    const text = `Subject: ${document.getElementById("previewSubject").textContent}\n\n${document.getElementById("previewBody").textContent}`;
-    try { await navigator.clipboard.writeText(text); showToast("Email content copied."); } catch (_) { showToast("Clipboard access unavailable.", "bg-warning"); }
-  });
-
-  document.getElementById("exportAll").addEventListener("click", () => csvDownload(buyers,"all-buyers.csv"));
-  document.getElementById("exportFiltered").addEventListener("click", () => csvDownload(filteredBuyerRows(),"filtered-buyers.csv"));
-  document.getElementById("exportSelected").addEventListener("click", () => {
-    const ids = [...document.querySelectorAll(".buyer-checkbox:checked")].map(cb => cb.value);
-    csvDownload(buyers.filter(b => ids.includes(b.id)), "selected-buyers.csv");
-  });
-  document.getElementById("printReport").addEventListener("click", () => window.print());
-  document.getElementById("resetDemo").addEventListener("click", () => {
-    if (!confirm("Reset all local buyer data to the original demo dataset?")) return;
-    buyers = structuredClone(demoBuyers); saveBuyers(); refreshAll(); showToast("Demo data restored.");
-  });
-
-  refreshAll();
-  setTimeout(() => renderCharts(), 100);
 });
